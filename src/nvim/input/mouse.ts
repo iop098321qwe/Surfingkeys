@@ -62,7 +62,7 @@ const initMouse = ({ screen, nvim }: { screen: Screen; nvim: Nvim }): Mouse => {
     };
 
     const calculateScroll = (event: MouseEvent) => {
-        let [scrollX, scrollY] = screenCoords(Math.abs(scrollDeltaX), Math.abs(scrollDeltaY));
+        let [scrollX, scrollY] = screen.cellCount(Math.abs(scrollDeltaX), Math.abs(scrollDeltaY));
         scrollX = Math.floor(scrollX / SCROLL_STEP_X);
         scrollY = Math.floor(scrollY / SCROLL_STEP_Y);
 
