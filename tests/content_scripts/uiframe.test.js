@@ -53,6 +53,22 @@ describe('ui host relay', () => {
         .filter((m) => m.action === 'relayToFrame');
     const setProxy = {toFrontend: true, action: 'executeCommand', cmdline: 'setProxyMode always'};
 
+    it('limits editor blur to the active iframe backdrop and clears it on close', () => {
+        const setFrame = (editorBlur, pointerEvents = 'all') => post({
+            surfingkeys_uihost_data: {action: 'setFrontFrame', pointerEvents, editorBlur}
+        }, {source: ifr.contentWindow, origin: EXTENSION});
+        setFrame(10);
+        expect(ifr.style.backdropFilter).toBe('blur(10px)');
+        expect(ifr.style.filter).toBe('');
+        setFrame(100);
+        expect(ifr.style.backdropFilter).toBe('blur(32px)');
+        setFrame('10px');
+        expect(ifr.style.backdropFilter).toBe('');
+        setFrame(10);
+        setFrame(0, 'none');
+        expect(ifr.style.backdropFilter).toBe('');
+    });
+
     it('ignores a command page script posts at the top window', () => {
         post({surfingkeys_uihost_data: setProxy});
         expect(frontendGot()).toEqual([]);

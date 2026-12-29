@@ -112,6 +112,7 @@ const Front = (function() {
     });
 
     var _state;
+    let editorBlur = 0;
     function State(pointerEvents, frameHeight, onEnter) {
         this.enter = function() {
             onEnter && onEnter();
@@ -119,7 +120,8 @@ const Front = (function() {
             top.postMessage({surfingkeys_uihost_data: {
                 action: 'setFrontFrame',
                 pointerEvents: pointerEvents,
-                frameHeight: frameHeight
+                frameHeight: frameHeight,
+                editorBlur
             }}, self.topOrigin);
         };
         this.nextState = function () {
@@ -154,7 +156,13 @@ const Front = (function() {
             } else {
                 ns = stateInvisible;
             }
-            if (this !== ns) {
+            // The omnibar can switch to the editor without leaving the
+            // interactive state. The page backdrop still needs to change.
+            const blur = visibleDivs.includes(_nvim)
+                ? parseFloat(getComputedStyle(_nvim).getPropertyValue('--sk-editor-blur')) || 0
+                : 0;
+            if (this !== ns || blur !== editorBlur) {
+                editorBlur = blur;
                 ns.enter();
             }
         };

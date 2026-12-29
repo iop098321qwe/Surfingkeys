@@ -120,6 +120,11 @@ function createUiHost(browser, onload, toTopContent) {
     };
     _actions['setFrontFrame'] = function(response) {
         ifr.style.height = response.frameHeight;
+        // The pixels behind the editor belong to the parent document. A
+        // filter inside the extension iframe cannot reach them.
+        const blur = response.editorBlur;
+        ifr.style.backdropFilter = response.pointerEvents === 'all' && Number.isFinite(blur) && blur > 0
+            ? `blur(${Math.min(blur, 32)}px)` : '';
         if (response.pointerEvents) {
             ifr.style.pointerEvents = response.pointerEvents;
         }
